@@ -1,0 +1,14 @@
+{
+  "name": "ai-lab-fraud-detection",
+  "version": "2.0.0",
+  "description": "AI Lab Fraud Detection — Canteen Payment Verification System with risk scoring",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs"
+  },
+  "dependencies": {
+    "express": "^5.2.1",
+    "cors": "^2.8.6"
+  }
+}

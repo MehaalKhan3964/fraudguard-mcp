@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — Payment History</title>
+  <meta name="description" content="Admin panel for viewing all payment history — collected, expired, and pending transactions." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📊</text></svg>" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <div class="header-logo">📊</div>
+        <div>
+          <h1 class="header-title">Admin Panel</h1>
+          <p class="header-subtitle">Full Payment History</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <a href="/" class="nav-link">💳 Cashier Dashboard</a>
+        <a href="/admin.html" class="nav-link active">📊 Admin Panel</a>
+      </div>
+    </header>
+
+    <!-- Stats Row -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Total Payments</div>
+        <div class="stat-value" id="statTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Collected</div>
+        <div class="stat-value green" id="statCollected">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending</div>
+        <div class="stat-value yellow" id="statPending">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Expired</div>
+        <div class="stat-value red" id="statExpired">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Collected Amount</div>
+        <div class="stat-value green" id="statAmount">
+          <span class="stat-unit">Rs.</span>0
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-bar">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="pending">⏳ Pending</button>
+      <button class="filter-btn" data-filter="collected">✅ Collected</button>
+      <button class="filter-btn" data-filter="expired">❌ Expired</button>
+      <input type="text" class="search-input" id="searchInput" placeholder="🔍 Search by sender, amount, or TRX ID..." />
+    </div>
+
+    <!-- Table -->
+    <div class="table-container">
+      <table class="admin-table" id="adminTable">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Amount</th>
+            <th>Sender</th>
+            <th>Transaction ID</th>
+            <th>Status</th>
+            <th>Collected At</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <!-- Rows injected by JS -->
+        </tbody>
+      </table>
+    </div>
+
+    <div class="empty-state" id="emptyState" style="display: none;">
+      <div class="empty-icon">📋</div>
+      <h3>No payments found</h3>
+      <p>Payment records will appear here once the system receives Easypaisa SMS notifications.</p>
+    </div>
+  </div>
+
+  <script type="module" src="/src/admin.js"></script>
+</body>
+</html>

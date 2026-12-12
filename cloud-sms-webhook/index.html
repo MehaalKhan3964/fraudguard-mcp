@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Canteen Payment Dashboard — Easypaisa Verification</title>
+  <meta name="description" content="Real-time Easypaisa payment verification dashboard for school canteen. Live payment feed with collect functionality." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💳</text></svg>" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+
+  <!-- Toast notification container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Connection status banner -->
+  <div class="connection-banner" id="connectionBanner">
+    ⚠️ Connection lost — attempting to reconnect...
+  </div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <div class="header-logo">💳</div>
+        <div>
+          <h1 class="header-title">Canteen Dashboard</h1>
+          <p class="header-subtitle">Easypaisa Payment Verification</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="live-indicator">
+          <span class="live-dot"></span>
+          LIVE
+        </div>
+        <button class="sound-toggle" id="soundToggle" title="Toggle notification sound">🔔</button>
+        <a href="/admin.html" class="nav-link">📊 Admin Panel</a>
+      </div>
+    </header>
+
+    <!-- Stats Row -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Pending Payments</div>
+        <div class="stat-value yellow" id="statPending">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Collected Today</div>
+        <div class="stat-value green" id="statCollected">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Collected</div>
+        <div class="stat-value green" id="statAmount">
+          <span class="stat-unit">Rs.</span>0
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Expired Today</div>
+        <div class="stat-value red" id="statExpired">0</div>
+      </div>
+    </div>
+
+    <!-- Pending Payments Section -->
+    <div class="section-header">
+      <h2 class="section-title">
+        <span class="icon">⏳</span>
+        Incoming Payments
+      </h2>
+      <span class="section-badge badge-pending" id="pendingBadge">0 PENDING</span>
+    </div>
+
+    <div class="payments-grid" id="paymentsGrid">
+      <!-- Payment cards will be injected here -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">📭</div>
+        <h3>No pending payments</h3>
+        <p>When a student sends an Easypaisa payment, it will appear here automatically.</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/cashier.js"></script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — Fraud Analytics</title>
+  <meta name="description" content="Admin panel for fraud detection analytics, transaction history, and risk monitoring." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📊</text></svg>" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+  <div class="app-container">
+    <header class="header">
+      <div class="header-left">
+        <div class="header-logo">📊</div>
+        <div>
+          <h1 class="header-title">Admin Panel</h1>
+          <p class="header-subtitle">Fraud Analytics & Transaction History</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <a href="/" class="nav-link">🛡️ Dashboard</a>
+        <a href="/admin.html" class="nav-link active">📊 Admin</a>
+        <button class="btn-danger" id="btnClear">🗑️ Clear All</button>
+      </div>
+    </header>
+
+    <!-- Summary Stats -->
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-label">Total</div><div class="stat-value accent" id="sTotal">0</div></div>
+      <div class="stat-card"><div class="stat-label">Collected</div><div class="stat-value green" id="sCollected">0</div></div>
+      <div class="stat-card"><div class="stat-label">Revenue</div><div class="stat-value green" id="sRevenue">Rs.0</div></div>
+      <div class="stat-card"><div class="stat-label">🚨 Flagged</div><div class="stat-value orange" id="sFlagged">0</div></div>
+      <div class="stat-card"><div class="stat-label">Rejected</div><div class="stat-value red" id="sRejected">0</div></div>
+      <div class="stat-card"><div class="stat-label">Fraud Rate</div><div class="stat-value red" id="sFraudRate">0%</div></div>
+    </div>
+
+    <!-- Analytics -->
+    <div class="analytics-grid" id="analyticsGrid">
+      <div class="analytics-card">
+        <h3>🔍 Risk Distribution</h3>
+        <div id="riskBars">
+          <div class="bar-row"><span class="bar-label">Low</span><div class="bar-track"><div class="bar-fill green" id="barLow" style="width:0%"></div></div><span class="bar-value" id="valLow">0</span></div>
+          <div class="bar-row"><span class="bar-label">Medium</span><div class="bar-track"><div class="bar-fill orange" id="barMed" style="width:0%"></div></div><span class="bar-value" id="valMed">0</span></div>
+          <div class="bar-row"><span class="bar-label">High</span><div class="bar-track"><div class="bar-fill red" id="barHigh" style="width:0%"></div></div><span class="bar-value" id="valHigh">0</span></div>
+        </div>
+      </div>
+      <div class="analytics-card">
+        <h3>👤 Top Senders</h3>
+        <div id="topSenders"><p style="color:var(--muted);font-size:0.8rem">Loading...</p></div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="section-header">
+      <h2 class="section-title"><span class="icon">📋</span> All Transactions</h2>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <div class="filter-group">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="pending">Pending</button>
+          <button class="filter-btn" data-filter="flagged">Flagged</button>
+          <button class="filter-btn" data-filter="collected">Collected</button>
+          <button class="filter-btn" data-filter="rejected">Rejected</button>
+          <button class="filter-btn" data-filter="expired">Expired</button>
+        </div>
+        <input type="text" class="search-input" id="searchInput" placeholder="🔍 Search sender, amount, TRX..." />
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="data-table" id="dataTable">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Sender</th>
+            <th>Amount</th>
+            <th>TRX ID</th>
+            <th>Risk</th>
+            <th>Status</th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="7" class="table-empty">Loading...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let payments = [];
+    let analytics = {};
+    let filter = 'all';
+    let search = '';
+    const $ = id => document.getElementById(id);
+
+    // ─── Load ───────────────────────────────────────────────
+    async function loadData() {
+      const [pRes, aRes] = await Promise.all([
+        fetch('/api/payments'),
+        fetch('/api/analytics'),
+      ]);
+      payments = await pRes.json();
+      analytics = await aRes.json();
+      renderAll();
+    }
+
+    // ─── Filters ────────────────────────────────────────────
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        filter = btn.dataset.filter;
+        renderTable();
+      });
+    });
+
+    $('searchInput').addEventListener('input', e => {
+      search = e.target.value.trim().toLowerCase();
+      renderTable();
+    });
+
+    $('btnClear').addEventListener('click', async () => {
+      if (!confirm('Delete ALL payment records? This cannot be undone.')) return;
+      await fetch('/api/clear', { method: 'POST' });
+      payments = [];
+      analytics = {};
+      renderAll();
+    });
+
+    // ─── Format ─────────────────────────────────────────────
+    function fmtTime(d) {
+      if (!d) return '—';
+      const dt = new Date(d);
+      return dt.toLocaleString('en-PK', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+    }
+
+    // ─── Render ─────────────────────────────────────────────
+    function renderAll() {
+      renderStats();
+      renderAnalytics();
+      renderTable();
+    }
+
+    function renderStats() {
+      const a = analytics;
+      $('sTotal').textContent = a.total || 0;
+      $('sCollected').textContent = a.collected || 0;
+      $('sRevenue').textContent = `Rs.${Number(a.totalRevenue || 0).toLocaleString('en-PK')}`;
+      $('sFlagged').textContent = a.flagged || 0;
+      $('sRejected').textContent = a.rejected || 0;
+      $('sFraudRate').textContent = `${a.fraudRate || 0}%`;
+    }
+
+    function renderAnalytics() {
+      const rd = analytics.riskDistribution || { low: 0, medium: 0, high: 0 };
+      const total = Math.max(rd.low + rd.medium + rd.high, 1);
+      $('barLow').style.width = `${(rd.low / total) * 100}%`;
+      $('barMed').style.width = `${(rd.medium / total) * 100}%`;
+      $('barHigh').style.width = `${(rd.high / total) * 100}%`;
+      $('valLow').textContent = rd.low;
+      $('valMed').textContent = rd.medium;
+      $('valHigh').textContent = rd.high;
+
+      const ts = analytics.topSenders || [];
+      $('topSenders').innerHTML = ts.length === 0
+        ? '<p style="color:var(--muted);font-size:0.8rem">No data yet</p>'
+        : ts.slice(0, 6).map(s => `
+          <div class="sender-row">
+            <span class="sender-name">${s.name}</span>
+            <span class="sender-amount">Rs.${Number(s.total).toLocaleString('en-PK')} (${s.count}x)</span>
+          </div>
+        `).join('');
+    }
+
+    function renderTable() {
+      let data = [...payments];
+      if (filter !== 'all') data = data.filter(p => p.status === filter);
+      if (search) {
+        data = data.filter(p =>
+          (p.sender_name || '').toLowerCase().includes(search) ||
+          (p.transaction_id || '').toLowerCase().includes(search) ||
+          String(p.amount).includes(search)
+        );
+      }
+
+      const tbody = $('tableBody');
+      if (data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="table-empty">No transactions found</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = data.map(p => {
+        const riskBadge = p.risk_level
+          ? `<span class="risk-badge risk-${p.risk_level}">${p.risk_score || 0}%</span>`
+          : '<span style="color:var(--muted)">—</span>';
+        return `
+          <tr class="row-${p.status}">
+            <td>${fmtTime(p.sms_timestamp || p.created_at)}</td>
+            <td class="sender-cell">${p.sender_name || 'Unknown'}</td>
+            <td class="amount-cell">Rs.${Number(p.amount).toLocaleString('en-PK')}</td>
+            <td class="trx-cell">${p.transaction_id || '—'}</td>
+            <td>${riskBadge}</td>
+            <td><span class="status-badge status-${p.status}">${p.status.toUpperCase()}</span></td>
+            <td class="source-cell">${(p.source || '').replace('_', ' ')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ─── SSE ────────────────────────────────────────────────
+    const es = new EventSource('/api/events');
+    es.addEventListener('init', e => { payments = JSON.parse(e.data); loadData(); });
+    es.addEventListener('new_payment', e => {
+      const p = JSON.parse(e.data);
+      if (!payments.find(x => x.id === p.id)) { payments.unshift(p); loadData(); }
+    });
+    es.addEventListener('payment_updated', e => {
+      const u = JSON.parse(e.data);
+      const i = payments.findIndex(x => x.id === u.id);
+      if (i !== -1) payments[i] = u;
+      loadData();
+    });
+
+    loadData();
+    console.log('📊 Admin Panel initialized');
+  </script>
+</body>
+</html>

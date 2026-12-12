@@ -1,0 +1,23 @@
+{
+  "name": "easypaisa-canteen-dashboard",
+  "version": "1.0.0",
+  "description": "Real-time Easypaisa payment verification dashboard for school canteen",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "webhook": "node server.mjs",
+    "start": "node server.mjs & vite --host & wait",
+    "build": "vite build",
+    "preview": "vite preview",
+    "setup": "node setup-db.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0",
+    "cors": "^2.8.6",
+    "dotenv": "^16.4.5",
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}
